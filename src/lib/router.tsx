@@ -1,5 +1,18 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+function getAppPath(pathname: string): string {
+  if (!basePath || basePath === '/') return pathname || '/';
+  if (pathname === basePath || pathname === `${basePath}/`) return '/';
+  return pathname.startsWith(`${basePath}/`) ? pathname.slice(basePath.length) : pathname || '/';
+}
+
+function getBrowserPath(pathname: string): string {
+  if (!basePath || basePath === '/') return pathname;
+  return `${basePath}${pathname === '/' ? '/' : pathname}`;
+}
+
 interface RouterContextValue {
   pathname: string;
   navigate: (to: string) => void;
@@ -12,24 +25,24 @@ const RouterContext = createContext<RouterContextValue>({
 
 export function RouterProvider({ children }: { children: ReactNode }) {
   const [pathname, setPathname] = useState<string>(() => {
-    const p = window.location.pathname || '/';
-    return p;
+    return getAppPath(window.location.pathname);
   });
 
   useEffect(() => {
     const onPopState = () => {
-      setPathname(window.location.pathname || '/');
+      setPathname(getAppPath(window.location.pathname));
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
   const navigate = useCallback((to: string) => {
-    if (to === window.location.pathname) {
+    const browserPath = getBrowserPath(to);
+    if (browserPath === window.location.pathname) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-    window.history.pushState({}, '', to);
+    window.history.pushState({}, '', browserPath);
     setPathname(to);
     window.scrollTo({ top: 0 });
   }, []);
@@ -59,7 +72,7 @@ export function NavLink({
   const { navigate } = useRouter();
   return (
     <a
-      href={to}
+      href={getBrowserPath(to)}
       onClick={(e) => {
         e.preventDefault();
         onClick?.();

@@ -37,7 +37,7 @@
 
 ### Prerequisites
 
-- **Node.js** `v20+` and **npm** (or `bun`)
+- **Node.js** `22.12+` and **Bun** `1.4+` (the repository includes a Bun lockfile)
 - *(Optional)* **Ollama** running locally on `http://127.0.0.1:11434` for local model inference
 - *(Optional)* **Gemini API Key** (`GEMINI_API_KEY`) for cloud Gemini model testing in Prompt Studio / Playground
 - *(Optional)* **Python 3.10+** for running real LoRA fine-tuning jobs or the standalone FastAPI backend in `backend/`
@@ -52,7 +52,7 @@ cd <your-repo-name>
 ### 2. Install Dependencies
 
 ```bash
-npm install
+bun install --frozen-lockfile
 ```
 
 ### 3. Configure Environment Variables
@@ -90,7 +90,7 @@ TRAINING_MAX_RUNTIME_SECONDS="1800"
 ### 4. Start the Development Server
 
 ```bash
-npm run dev
+bun run dev
 ```
 
 The application and Express API server will start on **`http://localhost:3000`**.
@@ -98,15 +98,22 @@ The application and Express API server will start on **`http://localhost:3000`**
 ### 5. Build & Run in Production
 
 ```bash
-npm run build
-npm start
+bun run build
+bun run start
 ```
 
 ### 6. Type-Check / Lint
 
 ```bash
-npm run lint
+bun run lint
 ```
+
+## GitHub Pages Deployment
+
+The GitHub Actions workflow builds and publishes the frontend to:
+https://heisenberg-0101.github.io/Open-Source-AI-Model/
+
+GitHub Pages is static hosting; it does not run the Express API server, database, Ollama runtime, or training worker. Those API-backed features require the server and any required services to be deployed separately. For the complete application, use the production setup above on a Node.js host.
 
 ---
 

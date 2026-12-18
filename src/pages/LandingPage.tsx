@@ -115,7 +115,7 @@ export function LandingPage() {
             <div className="h-full min-h-[280px] rounded-[2px] overflow-hidden border border-[#1f3b47] dark:border-[#233c44] bg-slate-900 relative">
               {!heroImgFailed ? (
                 <img
-                  src="/src/assets/images/hero_ai_compute_1797577669809.jpg"
+                  src={`${import.meta.env.BASE_URL}src/assets/images/hero_ai_compute_1797577669809.jpg`}
                   alt="GPU compute blades and optical interconnects inside OpenForge cluster"
                   referrerPolicy="no-referrer"
                   onError={() => setHeroImgFailed(true)}

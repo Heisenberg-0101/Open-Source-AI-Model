@@ -69,7 +69,7 @@ const DEFAULT_USER: UserProfile = {
   organization: 'openforge-core',
   bio: 'Building low-latency inference routers, GGUF quantization pipelines, and multi-tenant GPU schedulers.',
   defaultRuntime: 'server',
-  avatarUrl: '/src/assets/images/avatar_engineer_1797577669716.jpg',
+  avatarUrl: `${import.meta.env.BASE_URL}src/assets/images/avatar_engineer_1797577669716.jpg`,
 };
 
 interface PlatformContextValue {
