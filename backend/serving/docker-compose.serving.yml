@@ -1,0 +1,63 @@
+# Isolated Model-Serving Workload Compose Topology
+# Enforces non-root UID, read-only rootfs, dropped capabilities, strict CPU/memory/PIDs
+# resource limits, and an internal-only serving network isolated from host secrets.
+
+services:
+  openforge-serving-ollama:
+    image: ollama/ollama:0.5.7
+    container_name: openforge-serving-ollama
+    read_only: true
+    user: "10001:10001"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
+    mem_limit: 24g
+    cpus: 4.0
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=512m
+    volumes:
+      - ollama_weights_ro:/home/serving/.ollama:rw
+    environment:
+      - OLLAMA_HOST=0.0.0.0:11434
+      - OLLAMA_NUM_PARALLEL=2
+      - OLLAMA_MAX_LOADED_MODELS=2
+      - HOME=/home/serving
+    networks:
+      - openforge_serving_internal
+    restart: unless-stopped
+
+  openforge-serving-vllm:
+    image: vllm/vllm-openai:v0.7.2
+    container_name: openforge-serving-vllm
+    read_only: true
+    user: "10001:10001"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 512
+    mem_limit: 48g
+    cpus: 8.0
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=2g
+    volumes:
+      - hf_public_cache:/cache/hf:ro
+    environment:
+      - HF_HOME=/cache/hf
+      - HF_HUB_OFFLINE=1
+      - VLLM_NO_USAGE_STATS=1
+    command: ["--host", "0.0.0.0", "--port", "8000", "--max-model-len", "8192", "--max-num-seqs", "16"]
+    networks:
+      - openforge_serving_internal
+    restart: unless-stopped
+
+networks:
+  openforge_serving_internal:
+    driver: bridge
+    internal: true
+
+volumes:
+  ollama_weights_ro:
+  hf_public_cache:

@@ -1,0 +1,14 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+.openforge-conversations.json
+.openforge-prompts.json
+.openforge-hub.json
+.openforge-studio.json
+.openforge-deployments.json
+.openforge-storage/
